@@ -28,7 +28,7 @@ const RISKY_COMMAND_NAMES = new Set([
   'kick',
   'timeout',
   'untimeout',
-  'purge',
+  'clear',
   'warn',
   'unban',
   'lock',

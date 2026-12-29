@@ -8,12 +8,14 @@ import { InteractionHelper } from '../../utils/interactionHelper.js';
 import { replyUserError, ErrorTypes } from '../../utils/errorHandler.js';
 export default {
     data: new SlashCommandBuilder()
-    .setName("purge")
-    .setDescription("Delete a specific amount of messages")
+    .setName("clear")
+    .setDescription("Delete messages from this channel")
     .addIntegerOption((option) =>
       option
         .setName("amount")
-        .setDescription("Number of messages (1-100)")
+        .setDescription("How many messages to delete (1-100)")
+        .setMinValue(1)
+        .setMaxValue(100)
         .setRequired(true),
     )
 .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
@@ -28,7 +30,7 @@ export default {
       logger.warn(`Purge interaction defer failed`, {
         userId: interaction.user.id,
         guildId: interaction.guildId,
-        commandName: 'purge'
+        commandName: 'clear'
       });
       return;
     }
