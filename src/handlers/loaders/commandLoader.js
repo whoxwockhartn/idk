@@ -131,6 +131,10 @@ function collectCommandPayloads(client) {
             continue;
         }
 
+        if (command.noSlash) {
+            continue;
+        }
+
         const commandName = command.data.name;
         logger.debug(`Processing command for registration: ${commandName}`);
 
