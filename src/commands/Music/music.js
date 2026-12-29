@@ -15,6 +15,8 @@ import {
     setTwentyFourSeven,
     leaveVoiceChannel,
     replyMusicSuccess,
+    joinVoiceChannel,
+    buildNowPlayingReply,
 } from '../../services/music/musicActions.js';
 import { deferMusicCommand } from '../../services/music/prefixSupport.js';
 
@@ -23,6 +25,12 @@ export default {
     data: new SlashCommandBuilder()
         .setName('music')
         .setDescription('Manage playback, queue, and voice session settings')
+        .addSubcommand((sub) =>
+            sub.setName('join').setDescription('Join your voice channel without starting playback'),
+        )
+        .addSubcommand((sub) =>
+            sub.setName('nowplaying').setDescription('Show the currently playing track'),
+        )
         .addSubcommand((sub) =>
             sub.setName('status').setDescription('Check music server connection'),
         )
@@ -112,11 +120,20 @@ export default {
         const subcommand = interaction.options.getSubcommand();
 
         switch (subcommand) {
+            case 'join': {
+                const embed = await joinVoiceChannel(client, interaction);
+                await replyMusicSuccess(interaction, embed);
+                break;
+            }
+            case 'nowplaying': {
+                await InteractionHelper.safeEditReply(interaction, buildNowPlayingReply(client, interaction.guild.id));
+                break;
+            }
             case 'status': {
                 const nodes = client.riffy?.nodeMap ? [...client.riffy.nodeMap.values()] : [];
                 const connected = nodes.filter((node) => node.connected);
-                const nodeLines = nodes.length ? nodes.map((node) => (node.connected ? '🟢 ' : '🔴 ') + (node.name || node.options?.name || 'Lavalink node')).join('\\n') : 'No Lavalink nodes were loaded.';
-                const embed = new EmbedBuilder().setColor(connected.length ? 0x2ecc71 : 0xe74c3c).setTitle('Music Status').setDescription('**Lavalink:** ' + connected.length + '/' + nodes.length + ' nodes connected\\n\\n' + nodeLines + '\\n\\n' + (connected.length ? 'Music should be available.' : 'Music playback needs a working Lavalink node. Check your Lavalink configuration.'));
+                const nodeLines = nodes.length ? nodes.map((node) => (node.connected ? '🟢 ' : '🔴 ') + (node.name || node.options?.name || 'Lavalink node')).join('\n') : 'No Lavalink nodes were loaded.';
+                const embed = new EmbedBuilder().setColor(connected.length ? 0x2ecc71 : 0xe74c3c).setTitle('Music Status').setDescription('**Lavalink:** ' + connected.length + '/' + nodes.length + ' nodes connected\n\n' + nodeLines + '\n\n' + (connected.length ? 'Music should be available.' : 'Music playback needs a working Lavalink node. Check your Lavalink configuration.'));
                 await replyMusicSuccess(interaction, embed);
                 break;
             }

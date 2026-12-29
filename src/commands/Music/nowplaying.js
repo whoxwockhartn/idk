@@ -5,6 +5,8 @@ import { deferMusicCommand } from '../../services/music/prefixSupport.js';
 
 export default {
     category: 'Music',
+    // Prefix only (!nowplaying). The slash version is /music nowplaying, to stay under Discord's 100-command limit.
+    noSlash: true,
     data: new SlashCommandBuilder()
         .setName('nowplaying')
         .setDescription('Show the currently playing track'),
