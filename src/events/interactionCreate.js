@@ -93,7 +93,7 @@ export default {
               );
             }
 
-            if (!isCommandCategoryEnabled(command.category)) {
+            if (interaction.commandName !== 'help' && !isCommandCategoryEnabled(command.category)) {
               throw createError(
                 `Feature disabled for category ${command.category}`,
                 ErrorTypes.CONFIGURATION,
@@ -142,7 +142,7 @@ export default {
             if (interaction.guild) {
               guildConfig = await getGuildConfig(client, interaction.guild.id, interactionTraceContext);
               const accessKey = resolveSlashAccessKey(interaction);
-              if (!(await isCommandEnabled(client, interaction.guild.id, accessKey, command.category))) {
+              if (interaction.commandName !== 'help' && !(await isCommandEnabled(client, interaction.guild.id, accessKey, command.category))) {
                 throw createError(
                   `Command ${accessKey} is disabled in this guild`,
                   ErrorTypes.CONFIGURATION,
