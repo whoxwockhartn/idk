@@ -23,8 +23,6 @@ const CATEGORY_ICONS = {
     Moderation: "🛡️",
     Economy: "💰",
     Music: "🎵",
-    Fun: "🎮",
-    Leveling: "📊",
     Utility: "🔧",
     Ticket: "🎫",
     Welcome: "👋",
