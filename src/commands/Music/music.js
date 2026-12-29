@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { InteractionHelper } from '../../utils/interactionHelper.js';
 import {
     skipTrack,
@@ -23,6 +23,9 @@ export default {
     data: new SlashCommandBuilder()
         .setName('music')
         .setDescription('Manage playback, queue, and voice session settings')
+        .addSubcommand((sub) =>
+            sub.setName('status').setDescription('Check music server connection'),
+        )
         .addSubcommand((sub) =>
             sub.setName('pause').setDescription('Pause playback'),
         )
@@ -109,6 +112,14 @@ export default {
         const subcommand = interaction.options.getSubcommand();
 
         switch (subcommand) {
+            case 'status': {
+                const nodes = client.riffy?.nodeMap ? [...client.riffy.nodeMap.values()] : [];
+                const connected = nodes.filter((node) => node.connected);
+                const nodeLines = nodes.length ? nodes.map((node) => (node.connected ? '🟢 ' : '🔴 ') + (node.name || node.options?.name || 'Lavalink node')).join('\\n') : 'No Lavalink nodes were loaded.';
+                const embed = new EmbedBuilder().setColor(connected.length ? 0x2ecc71 : 0xe74c3c).setTitle('Music Status').setDescription('**Lavalink:** ' + connected.length + '/' + nodes.length + ' nodes connected\\n\\n' + nodeLines + '\\n\\n' + (connected.length ? 'Music should be available.' : 'Music playback needs a working Lavalink node. Check your Lavalink configuration.'));
+                await replyMusicSuccess(interaction, embed);
+                break;
+            }
             case 'pause': {
                 const embed = await pausePlayback(client, interaction);
                 await replyMusicSuccess(interaction, embed);
