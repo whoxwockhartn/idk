@@ -13,6 +13,7 @@ import {
     logConfigurationChange,
     getConfiguration
 } from '../../services/joinToCreateService.js';
+import { buildVoicePanel } from '../../services/voiceMasterService.js';
 
 export default {
     data: new SlashCommandBuilder()
@@ -69,6 +70,17 @@ export default {
                         .setRequired(true)
                         .addChannelTypes(ChannelType.GuildVoice)
                 )
+        )
+        .addSubcommand((subcommand) =>
+            subcommand
+                .setName("panel")
+                .setDescription("Post the voice channel control panel.")
+                .addChannelOption((option) =>
+                    option
+                        .setName("channel")
+                        .setDescription("Where to post it (defaults to this channel).")
+                        .addChannelTypes(ChannelType.GuildText)
+                )
         ),
     category: "utility",
 
@@ -93,6 +105,13 @@ export default {
                 return;
             } else if (subcommand === "dashboard") {
                 await handleConfigSubcommand(interaction, client);
+                return;
+            } else if (subcommand === "panel") {
+                const target = interaction.options.getChannel('channel') || interaction.channel;
+                await target.send(buildVoicePanel());
+                await InteractionHelper.safeEditReply(interaction, {
+                    embeds: [successEmbed('Panel posted', `The control panel is in ${target}.`)],
+                });
                 return;
             }
 
