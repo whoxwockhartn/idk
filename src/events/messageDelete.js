@@ -13,6 +13,17 @@ export default {
   async execute(message) {
     try {
       if (!message.guild) return;
+      if (!message.author?.bot) {
+        if (!message.client.snipes) message.client.snipes = new Map();
+        message.client.snipes.set(message.channel.id, {
+          content: message.content || '',
+          authorTag: message.author?.tag || message.author?.username || 'Unknown user',
+          authorAvatar: message.author?.displayAvatarURL?.({ dynamic: true }) || null,
+          createdTimestamp: message.createdTimestamp || Date.now(),
+          deletedTimestamp: Date.now(),
+          attachments: [...(message.attachments?.values?.() || [])].map((attachment) => ({ name: attachment.name || 'Attachment', url: attachment.url, contentType: attachment.contentType || '' })),
+        });
+      }
 
       try {
         const reactionRoleData = await getReactionRoleMessage(message.client, message.guild.id, message.id);
