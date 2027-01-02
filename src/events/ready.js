@@ -5,13 +5,32 @@ import { reconcileReactionRoleMessages } from "../services/reactionRoleService.j
 import { reconcileTicketPanels, reconcileVerificationPanels, reconcileReactionRolePanelHealth } from "../services/panelHealthService.js";
 import { initRiffyAfterReady } from "../services/music/riffySetup.js";
 
+function startPresenceRotation(client) {
+  const { status, activities, rotateSeconds = 10 } = config.bot.presence;
+  let index = 0;
+
+  const show = () => {
+    try {
+      client.user.setPresence({ status, activities: [activities[index]] });
+      index = (index + 1) % activities.length;
+    } catch (error) {
+      logger.warn("Could not update bot status:", error);
+    }
+  };
+
+  show();
+  if (activities.length > 1) {
+    setInterval(show, rotateSeconds * 1000);
+  }
+}
+
 export default {
   name: Events.ClientReady,
   once: true,
 
   async execute(client) {
     try {
-      client.user.setPresence(config.bot.presence);
+      startPresenceRotation(client);
 
       startupLog(`Ready! Logged in as ${client.user.tag}`);
       startupLog(`Serving ${client.guilds.cache.size} guild(s)`);

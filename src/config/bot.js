@@ -13,7 +13,10 @@ export const botConfig = {
     // Current online state shown on Discord.
     status: "dnd",
 
-    // Activity lines shown under the bot name.
+    // How often the status switches to the next line below.
+    rotateSeconds: 10,
+
+    // Activity lines shown under the bot name, shown one after another.
     // `type` number mapping from Discord:
     // 0 = Playing
     // 1 = Streaming
@@ -21,12 +24,10 @@ export const botConfig = {
     // 3 = Watching
     // 4 = Custom
     // 5 = Competing
+    // "name" is required by Discord; "state" is what people actually see.
     activities: [
-      {
-        name: "Custom Status", // required by Discord API, not shown in the client
-        state: "stalking",     // this is what people actually see
-        type: 4,               // Custom
-      },
+      { name: "Custom Status", state: "hi gio", type: 4 },
+      { name: "Custom Status", state: "hi ian", type: 4 },
     ],
   },
 
